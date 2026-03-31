@@ -1,0 +1,66 @@
+# =================================================================
+# Docker Compose para InformaPeru Bot
+# =================================================================
+
+services:
+  # Bot Application
+  app:
+    build: .
+    container_name: informaperu-bot
+    # Ejecutar como root para evitar problemas de permisos con auth
+    user: root
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./auth:/app/auth:rw
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - REDIS_HOST=redis
+      - SQL_DRIVER=ODBC Driver 18 for SQL Server
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      redis:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    command: >
+      sh -c "mkdir -p /app/auth && chmod 777 /app/auth && node server.js"
+
+  # Redis for session caching
+  redis:
+    image: redis:7-alpine
+    container_name: informaperu-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+
+# =================================================================
+# COMANDOS ÚTILES:
+# =================================================================
+# 1. Iniciar todo:
+#    docker-compose up -d --build --remove-orphans
+#
+# 2. Detener todo:
+#    docker-compose down
+#
+# 3. Ver logs:
+#    docker logs -f informaperu-bot
+# =================================================================

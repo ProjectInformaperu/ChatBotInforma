@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Environment variables (IMPORTANTE: copiar .env.example a .env)
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+sql_debug.log
+
+# WhatsApp auth session
+auth/
+
+# QR codes
+public/qr.png
+
+# Data files (teléfonos nuevos)
+data_nueva_telf.xlsx
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Build output
+dist/
+build/
+
+# Docker
+*.env.docker
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
